@@ -17,8 +17,11 @@ class HomeViewModel @Inject constructor(
 
     val songs = mutableStateListOf<Song>()
 
+    var isLoading by mutableStateOf(false)
     fun loadSongs() {
+        isLoading = true
         songs.clear()
         songs.addAll(repository.getSongs())
+        isLoading = false
     }
 }
