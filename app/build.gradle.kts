@@ -44,6 +44,11 @@ android {
 }
 
 dependencies {
+
+    implementation(libs.androidx.media3.exoplayer.v131)
+    implementation(libs.androidx.media3.ui.v131)
+    implementation(libs.androidx.media3.session.v131)
+
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
