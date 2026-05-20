@@ -8,17 +8,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.amirtha.mymusic.core.toTime
 
 @Composable
 fun HomeScreen(
@@ -27,30 +32,84 @@ fun HomeScreen(
 
     val songs = viewModel.songs
     val currentSong by viewModel.currentSong
+    val currentPosition by viewModel.currentPosition.collectAsState()
+    val duration by viewModel.duration.collectAsState()
+    val safeDuration =
+        if (duration > 0) duration else 1L
+
+    val safePosition =
+        currentPosition.coerceAtMost(safeDuration)
 
     Scaffold { padding ->
 
 
         Column(modifier = Modifier.padding(padding)) {
-            currentSong?.let {
+            currentSong?.let { song ->
+
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(12.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Now Playing")
-                        Text(it.title)
-                        Text(it.artist)
-                        Spacer(modifier = Modifier.height(12.dp))
+
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+
+                        Text(
+                            text = "Now Playing",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(song.title)
+
+                        Text(
+                            song.artist,
+                            fontSize = 12.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Slider(
+                            value = safePosition.toFloat(),
+                            onValueChange = {
+                                viewModel.seekTo(it)
+                            },
+                            valueRange = 0f..safeDuration.toFloat()
+                        )
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceAround
+                            horizontalArrangement =
+                                Arrangement.SpaceBetween
                         ) {
-                            Button(onClick = { viewModel.pauseSong() }) {
+
+                            Text(currentPosition.toTime())
+
+                            Text(duration.toTime())
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row {
+
+                            Button(
+                                onClick = {
+                                    viewModel.pauseSong()
+                                }
+                            ) {
                                 Text("Pause")
                             }
-                            Button(onClick = { viewModel.playSong(it) }) {
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Button(
+                                onClick = {
+                                    viewModel.resumeSong()
+                                }
+                            ) {
                                 Text("Play")
                             }
                         }
