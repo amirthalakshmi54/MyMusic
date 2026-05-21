@@ -14,7 +14,7 @@ class MusicPlayerManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    private var player = ExoPlayer.Builder(context).build()
+    val player = ExoPlayer.Builder(context).build()
 
     private var _playerState = MutableStateFlow(PlayerUiState())
     val playerState: StateFlow<PlayerUiState> = _playerState
@@ -24,18 +24,20 @@ class MusicPlayerManager @Inject constructor(
 
 
     init {
-        player.addListener(object : Player.Listener{
+        player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
                 _playerState.value = _playerState.value.copy(
                     isPlaying = isPlaying
                 )
             }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 updateProgress()
             }
         })
     }
+
     fun playSong(song: Song) {
         currentSong = song
         val mediaItem = MediaItem.fromUri(song.uri)

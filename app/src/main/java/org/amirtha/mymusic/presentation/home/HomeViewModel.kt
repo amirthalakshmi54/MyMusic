@@ -66,9 +66,4 @@ class HomeViewModel @Inject constructor(
     fun isPlaying(): Boolean {
         return playerManager.isPlaying()
     }
-
-    override fun onCleared() {
-        super.onCleared()
-        playerManager.release()
-    }
 }
