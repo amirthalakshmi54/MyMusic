@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import org.amirtha.mymusic.data.local.MusicScanner
 import org.amirtha.mymusic.data.repository.MusicRepository
 import org.amirtha.mymusic.data.repository.MusicRepositoryImpl
+import org.amirtha.mymusic.player.MusicNotificationManager
 import org.amirtha.mymusic.player.MusicPlayerManager
 import javax.inject.Singleton
 
@@ -30,5 +31,14 @@ object AppModule {
         @ApplicationContext context: Context
     ): MusicPlayerManager {
         return MusicPlayerManager(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMusicNotificationManager(
+        @ApplicationContext context: Context
+    ): MusicNotificationManager {
+
+        return MusicNotificationManager(context)
     }
 }

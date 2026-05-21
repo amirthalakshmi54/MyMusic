@@ -14,8 +14,24 @@ class MusicPlayerManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    val player = ExoPlayer.Builder(context).build()
+    val player: ExoPlayer by lazy {
+        ExoPlayer.Builder(context).build().apply {
 
+            setAudioAttributes(
+                androidx.media3.common.AudioAttributes.Builder()
+                    .setContentType(
+                        androidx.media3.common.C.AUDIO_CONTENT_TYPE_MUSIC
+                    )
+                    .setUsage(
+                        androidx.media3.common.C.USAGE_MEDIA
+                    )
+                    .build(),
+                true
+            )
+
+            setHandleAudioBecomingNoisy(true)
+        }
+    }
     private var _playerState = MutableStateFlow(PlayerUiState())
     val playerState: StateFlow<PlayerUiState> = _playerState
 
@@ -78,9 +94,5 @@ class MusicPlayerManager @Inject constructor(
 
     fun isPlaying(): Boolean {
         return player.isPlaying
-    }
-
-    fun release() {
-        player.release()
     }
 }
