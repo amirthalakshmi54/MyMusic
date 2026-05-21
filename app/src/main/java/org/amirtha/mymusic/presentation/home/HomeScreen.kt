@@ -32,13 +32,16 @@ fun HomeScreen(
 
     val songs = viewModel.songs
     val currentSong by viewModel.currentSong
-    val currentPosition by viewModel.currentPosition.collectAsState()
-    val duration by viewModel.duration.collectAsState()
+    val playerState by viewModel.playerState.collectAsState()
     val safeDuration =
-        if (duration > 0) duration else 1L
+        if (playerState.duration > 0)
+            playerState.duration
+        else
+            1L
 
     val safePosition =
-        currentPosition.coerceAtMost(safeDuration)
+        playerState.currentPosition
+            .coerceAtMost(safeDuration)
 
     Scaffold { padding ->
 
@@ -86,32 +89,30 @@ fun HomeScreen(
                                 Arrangement.SpaceBetween
                         ) {
 
-                            Text(currentPosition.toTime())
+                            Text(playerState.currentPosition.toTime())
 
-                            Text(duration.toTime())
+                            Text(playerState.duration.toTime())
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Row {
+                        Button(
+                            onClick = {
 
-                            Button(
-                                onClick = {
+                                if (playerState.isPlaying) {
                                     viewModel.pauseSong()
-                                }
-                            ) {
-                                Text("Pause")
-                            }
-
-                            Spacer(modifier = Modifier.width(12.dp))
-
-                            Button(
-                                onClick = {
+                                } else {
                                     viewModel.resumeSong()
                                 }
-                            ) {
-                                Text("Play")
                             }
+                        ) {
+
+                            Text(
+                                if (playerState.isPlaying)
+                                    "Pause"
+                                else
+                                    "Play"
+                            )
                         }
                     }
                 }

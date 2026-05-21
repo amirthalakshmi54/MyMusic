@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import org.amirtha.mymusic.data.repository.MusicRepository
 import org.amirtha.mymusic.domain.model.Song
 import org.amirtha.mymusic.player.MusicPlayerManager
+import org.amirtha.mymusic.player.PlayerUiState
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,10 +25,7 @@ class HomeViewModel @Inject constructor(
     val songs = mutableStateListOf<Song>()
     val currentSong = mutableStateOf<Song?>(null)
     var isLoading by mutableStateOf(false)
-
-    val currentPosition: StateFlow<Long> = playerManager.currentPositon
-    val duration: StateFlow<Long> = playerManager.duration
-
+    val playerState: StateFlow<PlayerUiState> = playerManager.playerState
 
     init {
         startProgressUpdater()
